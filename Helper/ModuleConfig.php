@@ -169,7 +169,14 @@ class ModuleConfig extends AbstractHelper
     public function getCurrencyMapping(string $countryCode, int $storeId = 0): string
     {
         $currencyMapping = (string)$this->scopeConfig->getValue(self::CURRENCY_MAPPING, ScopeInterface::SCOPE_STORE, $storeId);
+        if ($currencyMapping === '') {
+            return '';
+        }
+
         $currencyMapping = $this->serializer->unserialize($currencyMapping);
+        if (!is_array($currencyMapping)) {
+            return '';
+        }
 
         foreach ($currencyMapping as $item) {
             if (in_array($countryCode, $item['country_list'])) {
