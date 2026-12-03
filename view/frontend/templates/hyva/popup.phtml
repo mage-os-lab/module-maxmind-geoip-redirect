@@ -30,7 +30,8 @@ $viewModel = $block->getViewModel();
         storeCode: '<?= $escaper->escapeJs($viewModel->getStoreCode()) ?>',
         checkUrl: '<?= $escaper->escapeJs($block->getUrl('maxmind/geoip/checkpopup')) ?>',
         acceptUrl: '<?= $escaper->escapeJs($block->getUrl('maxmind/geoip/redirect')) ?>',
-        declineUrl: '<?= $escaper->escapeJs($block->getUrl('maxmind/geoip/decline')) ?>'
+        declineUrl: '<?= $escaper->escapeJs($block->getUrl('maxmind/geoip/decline')) ?>',
+        defaultMessage: '<?= $escaper->escapeJs($viewModel->getPopupMessage()) ?>'
     })"
     x-init="init()"
     x-show="visible"
@@ -74,9 +75,10 @@ $viewModel = $block->getViewModel();
                     .then(r => r.json())
                     .then(response => {
                         if (response.showPopup && response.targetStore !== redirectCookie) {
-                            if (typeof response.popupText === 'string' && response.popupText.trim() !== '') {
-                                this.message = response.popupText.replace('{{geolocated_country}}', response.countryName);
-                            }
+                            const popupText = typeof response.popupText === 'string' && response.popupText.trim() !== ''
+                                ? response.popupText
+                                : config.defaultMessage;
+                            this.message = popupText.replace('{{geolocated_country}}', response.countryName);
 
                             if (typeof response.acceptLabel === 'string') {
                                 this.acceptLabel = response.acceptLabel;
