@@ -91,8 +91,9 @@ class CheckPopup implements HttpGetActionInterface
         }
 
         $targetStoreCode = $this->controllerHelper->getStoreViewByCountry($geolocationCountryCode);
+        $targetStore = $targetStoreCode ?: $this->controllerHelper->getDefaultStoreView();
 
-        if ($targetStoreCode === $currentStoreCode) {
+        if ($targetStore === $currentStoreCode) {
             return $result->setData(['showPopup' => false]);
         }
 
@@ -100,7 +101,7 @@ class CheckPopup implements HttpGetActionInterface
 
         $response = [
             'showPopup' => true,
-            'targetStore' => $targetStoreCode ?: $this->controllerHelper->getDefaultStoreView(),
+            'targetStore' => $targetStore,
             'countryName' => $country->getName('en_US')
         ];
 
