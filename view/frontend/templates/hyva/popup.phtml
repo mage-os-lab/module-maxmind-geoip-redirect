@@ -70,10 +70,24 @@ $viewModel = $block->getViewModel();
                     return;
                 }
 
+                // No popup for this visitor (or the check failed): do not call checkpopup again in this session
+                const skipForSession = () => {
+                    document.cookie = 'maxmind_redirect=' + encodeURIComponent(config.storeCode) + '; path=/; SameSite=Lax';
+                };
+
                 fetch(config.checkUrl, { credentials: 'same-origin' })
-                    .then(r => r.json())
+                    .then(r => {
+                        if (!r.ok) {
+                            throw new Error('checkpopup ' + r.status);
+                        }
+                        return r.json();
+                    })
                     .then(response => {
-                        if (response.showPopup && response.targetStore !== redirectCookie) {
+                        if (!response.showPopup) {
+                            skipForSession();
+                            return;
+                        }
+                        if (response.targetStore !== redirectCookie) {
                             if (typeof response.popupText === 'string' && response.popupText.trim() !== '') {
                                 this.message = response.popupText.replace('{{geolocated_country}}', response.countryName);
                             }
@@ -91,7 +105,8 @@ $viewModel = $block->getViewModel();
                                 this.$refs.acceptBtn && this.$refs.acceptBtn.focus();
                             });
                         }
-                    });
+                    })
+                    .catch(skipForSession);
             },
 
             getCookie(name) {

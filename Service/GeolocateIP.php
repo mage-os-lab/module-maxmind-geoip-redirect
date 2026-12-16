@@ -66,9 +66,15 @@ class GeolocateIP implements GeolocateIPInterface
     {
         $accountId = $this->moduleConfig->getAccountId();
         $licenseKey = $this->moduleConfig->getLicenseKey();
+
+        // Without credentials the GeoIP2 client cannot be built (int $accountId): treat the country as unknown
+        if (!ctype_digit($accountId) || $licenseKey === '') {
+            return '';
+        }
+
         $options = ['host' => AttributeProvider::GEOLITE2_HOST];
 
-        $client = $this->clientFactory->create(['accountId' => $accountId, 'licenseKey' => $licenseKey, 'options' => $options]);
+        $client = $this->clientFactory->create(['accountId' => (int)$accountId, 'licenseKey' => $licenseKey, 'options' => $options]);
 
         try {
             return (string)$client->country($ip)->country->isoCode;
