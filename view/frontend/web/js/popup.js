@@ -13,14 +13,26 @@ define([
         },
 
         _create: function () {
-            let redirectCookie = $.mage.cookies.get('maxmind_redirect');
-            if (this.options.storeCode !== redirectCookie) {
+            let redirectCookie = $.mage.cookies.get('maxmind_redirect'),
+                storeCode = this.options.storeCode,
+                skipForSession = function () {
+                    // No popup for this visitor (or the check failed): do not call checkpopup again in this session
+                    $.mage.cookies.set('maxmind_redirect', storeCode, {path: '/', expires: null});
+                };
+
+            if (storeCode !== redirectCookie) {
                 $.ajax({
                     url: this.options.checkUrl,
                     type: 'GET',
                     dataType: 'json',
+                    error: skipForSession,
                     success: function (response) {
-                        if (response.showPopup && response.targetStore !== redirectCookie) {
+                        if (!response.showPopup) {
+                            skipForSession();
+                            return;
+                        }
+
+                        if (response.targetStore !== redirectCookie) {
                             $('#geoip-redirect-popup > .popup-content > .geoip-message').html(function (_, html) {
                                 if (typeof response.popupText === 'string' && response.popupText.trim() !== '') {
                                     html = response.popupText;
